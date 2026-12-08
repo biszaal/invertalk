@@ -1,11 +1,12 @@
 import Feather from '@expo/vector-icons/Feather';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { applyAnalyticsChoice } from '@/analytics';
 import { PRIVACY_POLICY_URL } from '@/config';
-import type { ConsentRecord } from '@/game/consent';
+import { analyticsAllowed, consentWithAnalytics, isConsentCurrent, type ConsentRecord } from '@/game/consent';
 import { readConsent } from '@/game/consentStore';
 import type { IconName } from '@/ui/Button';
 import { formatDate } from '@/ui/formatDate';
@@ -14,15 +15,45 @@ import { Screen } from '@/ui/Screen';
 import { Txt } from '@/ui/Txt';
 import { useTheme } from '@/ui/theme';
 
+function statsDetail(consent: ConsentRecord | null | undefined): string {
+  if (consent === undefined) return ' ';
+  if (!isConsentCurrent(consent)) return 'Off until you agree';
+  return analyticsAllowed(consent) ? 'Sending anonymous events' : 'Not sending anything';
+}
+
 export default function SettingsScreen() {
   const t = useTheme();
   const [consent, setConsent] = useState<ConsentRecord | null | undefined>(undefined);
+  // Bumped on each switch so a slow disk read cannot put the toggle back.
+  const choice = useRef(0);
 
   useFocusEffect(
     useCallback(() => {
-      void readConsent().then(setConsent);
+      const ticket = choice.current;
+      let active = true;
+      void readConsent().then((record) => {
+        if (active && ticket === choice.current) setConsent(record);
+      });
+      return () => {
+        active = false;
+      };
     }, [])
   );
+
+  const canToggle = !!consent && isConsentCurrent(consent);
+  const statsOn = analyticsAllowed(consent ?? null);
+
+  const onStats = (enabled: boolean) => {
+    if (!consent || !isConsentCurrent(consent)) return;
+    const previous = consent;
+    const next = consentWithAnalytics(consent, enabled);
+    const ticket = ++choice.current;
+    setConsent(next);
+    void applyAnalyticsChoice(next).then((saved) => {
+      if (ticket !== choice.current) return;
+      if (!saved) setConsent(previous);
+    });
+  };
 
   const config = Constants.expoConfig;
   const build = Platform.OS === 'ios' ? config?.ios?.buildNumber : config?.android?.versionCode;
@@ -37,6 +68,15 @@ export default function SettingsScreen() {
           label="Recording consent"
           detail={consent === undefined ? ' ' : consent ? `Agreed on ${formatDate(consent.acceptedAt)}` : 'Not agreed yet'}
           onPress={() => router.push({ pathname: '/consent', params: { mode: 'review' } })}
+          divider
+        />
+        <ToggleRow
+          icon="bar-chart-2"
+          label="Anonymous usage stats"
+          detail={statsDetail(consent)}
+          value={statsOn}
+          disabled={!canToggle}
+          onValueChange={onStats}
         />
       </View>
       <View style={styles.about}>
@@ -44,6 +84,51 @@ export default function SettingsScreen() {
         <Txt variant="meta">{`Invertalk ${config?.version ?? '?'}${build ? ` (${build})` : ''}`}</Txt>
       </View>
     </Screen>
+  );
+}
+
+function ToggleRow({
+  icon,
+  label,
+  detail,
+  value,
+  disabled,
+  onValueChange,
+}: {
+  icon: IconName;
+  label: string;
+  detail: string;
+  value: boolean;
+  disabled?: boolean;
+  onValueChange: (value: boolean) => void;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={`${label}. ${detail}`}
+      accessibilityState={{ checked: value, disabled: !!disabled }}
+      disabled={disabled}
+      onPress={() => onValueChange(!value)}
+      style={({ pressed }) => [styles.row, pressed && !disabled && styles.pressed]}>
+      <View style={[styles.rowIcon, { backgroundColor: t.selectedBg }]}>
+        <Feather name={icon} size={17} color={t.text} />
+      </View>
+      <View style={styles.rowText}>
+        <Txt variant="label">{label}</Txt>
+        <Txt variant="meta">{detail}</Txt>
+      </View>
+      <Switch
+        accessible={false}
+        importantForAccessibility="no"
+        pointerEvents="none"
+        value={value}
+        disabled={disabled}
+        trackColor={{ false: t.border, true: t.accent }}
+        thumbColor={value ? t.onAccent : t.surface}
+        ios_backgroundColor={t.border}
+      />
+    </Pressable>
   );
 }
 
