@@ -1,4 +1,4 @@
-import { screenName, toPayload, type AnalyticsEvent } from '../events';
+import { isAllowlistedEvent, isCapturedEvent, screenName, toPayload, ALLOWED_PROPS, type AnalyticsEvent } from '../events';
 
 test('challenge_started preset carries only allowed props', () => {
   expect(toPayload({ name: 'challenge_started', phrase_source: 'preset', phrase_id: 'p03' }, 'ios')).toEqual({
@@ -52,6 +52,31 @@ test('recording_completed sends audio metadata only', () => {
     channels: 1,
     encoding: 'int16',
   });
+});
+
+test('the allowlist is the same 12 events, and shown or declined are never captured', () => {
+  expect(Object.keys(ALLOWED_PROPS).sort()).toEqual(
+    [
+      'app_error',
+      'challenge_finished',
+      'challenge_started',
+      'consent_accepted',
+      'consent_declined',
+      'consent_shown',
+      'permission_result',
+      'recording_completed',
+      'recording_interrupted',
+      'reversal_completed',
+      'share_clicked',
+      'share_completed',
+    ].sort()
+  );
+  expect(isAllowlistedEvent('consent_declined')).toBe(true);
+  expect(isAllowlistedEvent('$rageclick')).toBe(false);
+  expect(isAllowlistedEvent('Application Opened')).toBe(false);
+  expect(isCapturedEvent('consent_accepted')).toBe(true);
+  expect(isCapturedEvent('consent_shown')).toBe(false);
+  expect(isCapturedEvent('consent_declined')).toBe(false);
 });
 
 test('screenName turns a route path into a token', () => {

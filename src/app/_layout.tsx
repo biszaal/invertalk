@@ -11,7 +11,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo, useRef } from 'react';
 
-import { initAnalytics, track } from '@/analytics';
+import { syncAnalyticsWithConsent, track } from '@/analytics';
 import { screenName } from '@/analytics/events';
 import { sweepTempDir } from '@/audio/cleanup';
 import { audioDir, expoFileOps } from '@/audio/expoFileOps';
@@ -58,10 +58,11 @@ export default function RootLayout() {
     currentPath.current = pathname;
   }, [pathname]);
 
-  // Analytics (no-op without a key) and a JS error hook that reports only an
-  // opaque code and the screen name — never the error message, which can hold paths.
+  // Analytics stays off until the consent file says so (no-op without a key).
+  // The JS error hook reports only an opaque code and the screen name — never
+  // the error message, which can hold paths. Before agreement, track() is a no-op.
   useEffect(() => {
-    initAnalytics();
+    void syncAnalyticsWithConsent();
     const previous = ErrorUtils.getGlobalHandler();
     ErrorUtils.setGlobalHandler((error, isFatal) => {
       track({

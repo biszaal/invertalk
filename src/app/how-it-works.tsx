@@ -27,7 +27,7 @@ export default function HowItWorks() {
           </View>
         ))}
       </View>
-      <Txt variant="muted">There's no score and no judge. The reveal is the point.</Txt>
+      <Txt variant="muted">{"There's no score and no judge. The reveal is the point."}</Txt>
     </Screen>
   );
 }

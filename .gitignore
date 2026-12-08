@@ -44,3 +44,9 @@ example
 
 # secrets (PostHog key etc.)
 .env
+.env.production
+
+# Firebase / Play and store signing files. Never commit these.
+google-services.json
+GoogleService-Info.plist
+*.keystore

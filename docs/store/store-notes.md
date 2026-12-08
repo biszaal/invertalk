@@ -10,7 +10,8 @@ Prepared 2026-11-25 from the shipped code (branch `mvp`). Submission is a manual
 - [x] **Dev audio screen removed** after QA (Checkpoint 5 passed). The launch sweep still deletes any `dev` temp files left by earlier QA builds.
 - [x] **EAS project link.** `extra.eas.projectId` is in `app.json` (from `eas init`).
 - [x] **App icon and splash.** The Invertalk "Two i's" mark (`docs/brand/`), with light and dark splash screens; template Expo art removed.
-- [ ] **Xcode image.** All iOS profiles pin `macos-tahoe-26.6-xcode-27.1` (Xcode 27.1 RC, the image EAS tags `sdk-58`). Apple normally accepts RC builds; if App Store Connect rejects it, switch to a stable 27.x image from the EAS infrastructure page.
+- [x] **Xcode image.** All iOS profiles pin `macos-tahoe-26.6-xcode-27.2`.
+- [ ] **Published privacy policy.** Add the Settings opt-out sentence in `docs/legal/privacy-policy.md` to the live page before submit. Do not change the legal name. Section 4 should stop saying a decline is collected.
 - [ ] **Starter phrases** confirmed (or swapped) — `src/game/phrases.ts`.
 - [ ] **Store listing.** Copy and URLs ready in `docs/store/listing.md` (support URL https://www.biszaaltech.com/games/invertalk). Still to make: screenshots from a preview build, and the Google Play feature graphic.
 
@@ -26,7 +27,7 @@ Android requests `RECORD_AUDIO` with an in-app consent screen before the first p
 | --- | --- |
 | Voice audio | Recorded, reversed and played **on the device only**. Never uploaded. Temp files live in the app cache and are deleted when a game ends, on retry/new phrase, and at every launch. Leaves the device only if the user shares a reveal through the system share sheet. |
 | Phrase text | Never sent anywhere. Not in analytics, logs, share caption or crash reports. |
-| Analytics (PostHog, when a key is set) | 12 allowlisted events: consent, challenge started (preset id or "custom"), permission result, recording completed (duration, sample rate, channels, encoding), interruptions, reversal timing, challenge finished, share opened/closed, app errors (opaque code + screen name). Plus PostHog's default app/device properties (app version, OS, device model, locale, timezone); **device name is blanked**. A random anonymous ID; no accounts, no identify, no person profiles, no GeoIP, no session replay, no autocapture. |
+| Analytics (PostHog, when a key is set and the person has agreed) | The client is not created until they agree, and "Not now" sends nothing, including the decline. 12 allowlisted event names: consent shown / accepted / declined (only `consent_accepted` is captured), challenge started (preset id or "custom"), permission result, recording completed (duration, sample rate, channels, encoding), interruptions, reversal timing, challenge finished, share opened/closed, app errors (opaque code + screen name). Plus PostHog's default app/device properties (app version, OS, device model, locale, timezone); **device name is blanked**. A random anonymous ID; no accounts, no identify, no person profiles, no GeoIP, no session replay, no autocapture. Settings → Anonymous usage stats turns capture off immediately and remembers the choice. |
 | Account / contact info | None. |
 | Location | None. |
 
@@ -41,7 +42,7 @@ Android requests `RECORD_AUDIO` with an in-app consent screen before the first p
 
 ## Google Play — Data safety
 
-- **Data collected:** App activity → App interactions; App info and performance → Crash logs and Diagnostics; Device or other IDs (anonymous analytics ID). Purpose: Analytics. Processed ephemerally: no. Required (no in-app opt-out).
+- **Data collected:** App activity → App interactions; App info and performance → Crash logs and Diagnostics; Device or other IDs (anonymous analytics ID). Purpose: Analytics. Processed ephemerally: no. Optional: collection starts only after the recording notice is agreed, and Settings → Anonymous usage stats turns it off. Declining the notice sends nothing.
 - **Audio:** not collected (processed on device only).
 - **Data shared with third parties:** No (PostHog acts as a service provider).
 - **Encrypted in transit:** Yes.

@@ -58,7 +58,9 @@ export function useWavRecorder({
   const ticker = useRef<ReturnType<typeof setInterval> | null>(null);
   const mounted = useRef(true);
   const onFinishedRef = useRef(onFinished);
-  onFinishedRef.current = onFinished;
+  useEffect(() => {
+    onFinishedRef.current = onFinished;
+  }, [onFinished]);
 
   const clearTicker = () => {
     if (ticker.current) clearInterval(ticker.current);
