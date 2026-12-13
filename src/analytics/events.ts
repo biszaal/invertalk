@@ -5,6 +5,10 @@ import type { Role } from '@/game/challenge';
 /**
  * The only events Invertalk sends (handoff allowlist). `platform` is added by
  * toPayload. Never: audio, file URIs, phrase text, user-entered strings.
+ *
+ * `consent_shown` and `consent_declined` stay on the allowlist so a stray
+ * property is still stripped, but `track` never captures them. The notice is
+ * shown before anyone has agreed, and a decline must not be reported at all.
  */
 export type AnalyticsEvent =
   | { name: 'consent_shown' }
@@ -48,6 +52,17 @@ export const ALLOWED_PROPS: Record<EventName, readonly string[]> = {
 
 /** Every string value must look like an enum/id token; anything else (phrase text, paths) is redacted. */
 const TOKEN = /^[a-z0-9_]{1,40}$/;
+
+const ALLOWED_EVENT_NAMES = new Set<string>(Object.keys(ALLOWED_PROPS));
+
+export function isAllowlistedEvent(name: string): boolean {
+  return ALLOWED_EVENT_NAMES.has(name);
+}
+
+/** Names the allowlist still describes, which the app must not capture. */
+export function isCapturedEvent(name: EventName): boolean {
+  return name !== 'consent_shown' && name !== 'consent_declined';
+}
 
 export function toPayload(
   e: AnalyticsEvent,

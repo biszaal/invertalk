@@ -9,33 +9,26 @@ const cache = new Map<string, number[]>();
 /** The real waveform of a WAV on disk, in `buckets` bars; null while loading or if unreadable. */
 export function useWavePeaks(uri: string | null, buckets: number): number[] | null {
   const key = uri ? `${uri}#${buckets}` : null;
-  const [peaks, setPeaks] = useState<number[] | null>(() => (key ? (cache.get(key) ?? null) : null));
+  const [loaded, setLoaded] = useState<{ key: string; peaks: number[] } | null>(null);
 
   useEffect(() => {
-    if (!uri || !key) {
-      setPeaks(null);
-      return;
-    }
-    const hit = cache.get(key);
-    if (hit) {
-      setPeaks(hit);
-      return;
-    }
+    if (!uri || !key || cache.has(key)) return;
     let live = true;
     new File(uri)
       .bytes()
       .then((bytes) => {
         const result = waveformPeaks(bytes, buckets);
         cache.set(key, result);
-        if (live) setPeaks(result);
+        if (live) setLoaded({ key, peaks: result });
       })
       .catch(() => {
-        if (live) setPeaks(null);
+        // Unreadable file stays null. A failure is not cached, so a later visit can retry.
       });
     return () => {
       live = false;
     };
   }, [uri, key, buckets]);
 
-  return peaks;
+  if (!key) return null;
+  return cache.get(key) ?? (loaded?.key === key ? loaded.peaks : null);
 }

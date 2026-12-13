@@ -42,6 +42,10 @@ Run on both development builds (a new dev build is needed after Phase 5: PostHog
 | Case | iOS | Android |
 | --- | --- | --- |
 | No audio upload — verified with a proxy (Proxyman/Charles): only PostHog events, none containing audio or phrase text | [ ] | [ ] |
+| Not now: proxy shows no request to `*.posthog.com` at all, including no `consent_declined` | [ ] | [ ] |
+| I agree: the first PostHog request happens after the tap, and `consent_shown` is not among the events | [ ] | [ ] |
+| Settings → Anonymous usage stats off: the next event is not sent, and it stays off after a relaunch | [ ] | [ ] |
+| Switch that row back on: a later challenge event arrives again | [ ] | [ ] |
 | PostHog Live events: full challenge + share fire, no phrase text, no file paths, no `$device_name` | [ ] | [ ] |
 | Session replay shows nothing in PostHog | [ ] | [ ] |
 
