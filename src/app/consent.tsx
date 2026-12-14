@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
-import { track } from '@/analytics';
+import { startAnalyticsAfterConsent, track } from '@/analytics';
 import { PRIVACY_POLICY_URL } from '@/config';
 import type { ConsentRecord } from '@/game/consent';
 import { acceptConsent, readConsent } from '@/game/consentStore';
@@ -19,7 +19,7 @@ const POINTS: { icon: IconName; text: string }[] = [
   { icon: 'trash-2', text: 'Recordings are temporary and are deleted when the game ends.' },
   {
     icon: 'bar-chart-2',
-    text: 'We collect anonymous usage stats, like whether a game was finished. They never include your voice or the words you choose.',
+    text: 'After you agree, we collect anonymous usage stats, like whether a game was finished. Never your voice or the words you choose. You can turn this off later in Settings.',
   },
 ];
 
@@ -31,21 +31,23 @@ export default function ConsentScreen() {
 
   useEffect(() => {
     if (review) void readConsent().then(setRecord);
-    else track({ name: 'consent_shown' });
   }, [review]);
 
   const onAgree = async () => {
-    track({ name: 'consent_accepted' });
     try {
       await acceptConsent(new Date());
     } catch {
-      // Could not save: let them play now; we'll simply ask again next time.
+      // Could not save: let them play now, but do not start analytics without a stored agreement.
+      router.replace('/phrase');
+      return;
     }
+    startAnalyticsAfterConsent();
+    track({ name: 'consent_accepted' });
     router.replace('/phrase');
   };
 
   const onDecline = () => {
-    track({ name: 'consent_declined' });
+    // No client and no event. Declining must not be reported, including as consent_declined.
     router.dismissTo({ pathname: '/', params: { notice: 'consent_declined' } });
   };
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from './theme';
@@ -8,7 +8,7 @@ const SIZE = 96;
 /** Big round record control: a dot to start, a square to stop, a soft pulse ring while live. */
 export function RecordButton({ recording, onPress, disabled }: { recording: boolean; onPress: () => void; disabled?: boolean }) {
   const t = useTheme();
-  const pulse = useRef(new Animated.Value(0)).current;
+  const [pulse] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (!recording) {

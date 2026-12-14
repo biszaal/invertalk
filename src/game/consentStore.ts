@@ -1,8 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 
-import { CONSENT_VERSION } from '@/config';
-
-import { parseConsent, type ConsentRecord } from './consent';
+import { acceptedConsentRecord, isConsentCurrent, parseConsent, type ConsentRecord } from './consent';
 
 const CONSENT_FILE = 'invertalk-consent.json';
 
@@ -17,7 +15,20 @@ export async function readConsent(): Promise<ConsentRecord | null> {
   }
 }
 
-export async function acceptConsent(now: Date): Promise<void> {
-  const record: ConsentRecord = { version: CONSENT_VERSION, acceptedAt: now.toISOString() };
+async function writeConsent(record: ConsentRecord): Promise<void> {
   await new File(Paths.document, CONSENT_FILE).write(JSON.stringify(record));
+}
+
+export async function acceptConsent(now: Date): Promise<void> {
+  await writeConsent(acceptedConsentRecord(now));
+}
+
+/** Persists the Settings switch. No current recording agreement means there is nothing to update. */
+export async function rememberAnalytics(record: ConsentRecord): Promise<void> {
+  if (!isConsentCurrent(record)) return;
+  await writeConsent({
+    version: record.version,
+    acceptedAt: record.acceptedAt,
+    analytics: record.analytics !== false,
+  });
 }
