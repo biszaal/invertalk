@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Outfit; font-weight: 800; src: url('../../../../node_modules/@expo-google-fonts/outfit/800ExtraBold/Outfit_800ExtraBold.ttf'); }
+  @font-face { font-family: Outfit; font-weight: 500; src: url('../../../../node_modules/@expo-google-fonts/outfit/500Medium/Outfit_500Medium.ttf'); }
+  @font-face { font-family: GeistMono; font-weight: 500; src: url('../../../../node_modules/@expo-google-fonts/geist-mono/500Medium/GeistMono_500Medium.ttf'); }
+  html, body { margin: 0; padding: 0; }
+  .canvas {
+    width: 1024px; height: 500px; position: relative; overflow: hidden;
+    background: #1C1B19; color: #FFFDF8; font-family: Outfit, sans-serif;
+  }
+  .wave { position: absolute; left: 0; right: 0; top: 50%; height: 240px; transform: translateY(-50%);
+    display: flex; align-items: center; justify-content: center; gap: 6px; opacity: 0.13; }
+  .wave span { width: 6px; border-radius: 3px; }
+  .content { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 56px; }
+  .mark { width: 220px; height: 220px; }
+  .text { display: flex; flex-direction: column; gap: 14px; }
+  .word { font-weight: 800; font-size: 104px; line-height: 0.95; letter-spacing: -4px; }
+  .tag { font-weight: 500; font-size: 34px; letter-spacing: -0.6px; color: #FFFDF8; }
+  .tag em { font-style: normal; color: #F0A93A; }
+  .steps { font-family: GeistMono, monospace; font-weight: 500; font-size: 17px; letter-spacing: 3px; color: #B5AFA4; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="canvas" id="fg">
+  <div class="wave" id="wave"></div>
+  <div class="content">
+    <svg class="mark" viewBox="0 0 100 100">
+      <circle cx="36" cy="24" r="10" fill="#FFFDF8"/>
+      <rect x="26" y="40" width="20" height="46" rx="10" fill="#FFFDF8"/>
+      <rect x="54" y="14" width="20" height="46" rx="10" fill="#F0A93A"/>
+      <circle cx="64" cy="76" r="10" fill="#F0A93A"/>
+    </svg>
+    <div class="text">
+      <div class="word">Invertalk</div>
+      <div class="tag">Say it <em>backwards</em> with friends</div>
+      <div class="steps">SAY IT · FLIP IT · COPY IT</div>
+    </div>
+  </div>
+</div>
+<script>
+  // A speech-like waveform: the left half in paper, mirrored in saffron on the right (the reversed take).
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const half = [];
+  for (let i = 0; i < 42; i++) {
+    const env = Math.sin((i / 41) * Math.PI) * 0.75 + 0.25;
+    half.push(Math.round(18 + 200 * env * (0.35 + 0.65 * rnd())));
+  }
+  const wave = document.getElementById('wave');
+  const add = (h, c) => { const s = document.createElement('span'); s.style.height = h + 'px'; s.style.background = c; wave.appendChild(s); };
+  half.forEach((h) => add(h, '#FFFDF8'));
+  half.slice().reverse().forEach((h) => add(h, '#F0A93A'));
+</script>
+</body>
+</html>

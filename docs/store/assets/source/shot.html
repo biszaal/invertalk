@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Outfit; font-weight: 800; src: url('../../../../node_modules/@expo-google-fonts/outfit/800ExtraBold/Outfit_800ExtraBold.ttf'); }
+  html, body { margin: 0; padding: 0; background: #1C1B19; }
+  #canvas { position: relative; overflow: hidden; background: #1C1B19; font-family: Outfit, sans-serif; }
+  #caption { position: absolute; left: 0; right: 0; text-align: center; color: #FFFDF8; font-weight: 800; }
+  #caption em { font-style: normal; color: #F0A93A; }
+  #frame { position: absolute; left: 50%; transform: translateX(-50%); overflow: hidden;
+    box-shadow: 0 0 0 2px #3A3733, 0 40px 120px rgba(0,0,0,0.55); background: #F4F0E8; }
+  #frame img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<div id="canvas"><div id="caption"></div><div id="frame"><img id="img"></div></div>
+<script>
+  // ?shot=01-home&caption=...&w=1320&h=2868&crop=0  (crop = source pixels removed from the top, e.g. the status bar)
+  const p = new URLSearchParams(location.search);
+  const W = +p.get('w'), H = +p.get('h'), crop = +(p.get('crop') || 0);
+  const SRC_W = 1320, SRC_H = 2868;
+  const canvas = document.getElementById('canvas');
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const cap = document.getElementById('caption');
+  cap.innerHTML = p.get('caption');
+  const fs = Math.round(W * 0.072);
+  cap.style.fontSize = fs + 'px'; cap.style.lineHeight = '1.08'; cap.style.letterSpacing = (-fs * 0.03) + 'px';
+  cap.style.top = Math.round(H * 0.045) + 'px'; cap.style.padding = '0 ' + Math.round(W * 0.07) + 'px';
+  // The screen fills the space under the caption (measured once the font is in), keeping the source aspect ratio minus any crop.
+  const frame = document.getElementById('frame'), img = document.getElementById('img');
+  document.fonts.load('800 10px Outfit').then(() => {
+    const capTop = Math.round(H * 0.045);
+    const topY = capTop + cap.offsetHeight + Math.round(H * 0.04), bottom = Math.round(H * 0.035);
+    const visH = SRC_H - crop;
+    let frameH = H - topY - bottom, frameW = Math.round(frameH * SRC_W / visH);
+    if (frameW > W * 0.8) { frameW = Math.round(W * 0.8); frameH = Math.round(frameW * visH / SRC_W); }
+    frame.style.top = topY + 'px'; frame.style.width = frameW + 'px'; frame.style.height = frameH + 'px';
+    frame.style.borderRadius = Math.round(frameW * 0.085) + 'px';
+    img.style.marginTop = (-crop * frameW / SRC_W) + 'px';
+    document.body.dataset.ready = '1';
+  });
+  img.src = 'raw/' + p.get('shot') + '.png';
+</script>
+</body>
+</html>
