@@ -1,0 +1,70 @@
+appId: com.biszaal.invertalk
+---
+- launchApp:
+    clearState: true
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: "Start a challenge"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: shots/L-01-home
+- tapOn: "How it works"
+- extendedWaitUntil:
+    visible: "Got it"
+    timeout: 10000
+- takeScreenshot: shots/L-x-how
+- tapOn: "Got it"
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- takeScreenshot: shots/L-x-settings
+- launchApp:
+    stopApp: true
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: "Start a challenge"
+    timeout: 20000
+- tapOn: "Start a challenge"
+- extendedWaitUntil:
+    visible: "I agree"
+    timeout: 10000
+- takeScreenshot: shots/L-x-consent
+- tapOn: "I agree"
+- extendedWaitUntil:
+    visible: "Pick a phrase."
+    timeout: 10000
+- tapOn: "I like chocolate ice cream"
+- waitForAnimationToEnd
+- takeScreenshot: shots/L-02-phrase
+- scrollUntilVisible:
+    element: "Continue"
+    direction: DOWN
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Say it clearly."
+    timeout: 10000
+- tapOn: "Start recording"
+- extendedWaitUntil:
+    visible: "([3-9]|1[0-9]) seconds of 20"
+    timeout: 15000
+- tapOn: "Stop recording"
+- extendedWaitUntil:
+    visible: "Here it is, backwards."
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: shots/L-03-handover
+- tapOn: "I'm Player 2 — record my try"
+- extendedWaitUntil:
+    visible: "Copy the sound."
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: shots/L-04-player2
+- tapOn: "Start recording"
+- extendedWaitUntil:
+    visible: "([3-9]|1[0-9]) seconds of 20"
+    timeout: 15000
+- tapOn: "Stop recording"
+- extendedWaitUntil:
+    visible: "Here's what they really said."
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: shots/L-05-reveal

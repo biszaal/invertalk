@@ -16,6 +16,9 @@ type Props = {
   edges?: Edge[];
 };
 
+/** Widest the content column gets: phone-like line lengths, centred on iPad and in landscape. */
+export const MAX_CONTENT_WIDTH = 600;
+
 /** Scrolling page so the largest Dynamic Type sizes never clip. */
 export function Screen({ eyebrow, title, children, footer, edges = ['bottom', 'left', 'right'] }: Props) {
   const t = useTheme();
@@ -41,7 +44,16 @@ export function Screen({ eyebrow, title, children, footer, edges = ['bottom', 'l
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 20, gap: 18, flexGrow: 1 },
+  content: {
+    width: '100%',
+    maxWidth: MAX_CONTENT_WIDTH,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingTop: 8,
+    paddingBottom: 20,
+    gap: 18,
+    flexGrow: 1,
+  },
   head: { gap: 8 },
   footer: { marginTop: 'auto', gap: 10, paddingTop: 8 },
 });

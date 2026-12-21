@@ -16,10 +16,10 @@
 <body>
 <div id="canvas"><div id="caption"></div><div id="frame"><img id="img"></div></div>
 <script>
-  // ?shot=01-home&caption=...&w=1320&h=2868&crop=0  (crop = source pixels removed from the top, e.g. the status bar)
+  // ?shot=01-home&caption=...&w=1320&h=2868&crop=0 [&srcw=&srch=&dir=raw&radius=0.085]  (crop = source pixels removed from the top, e.g. the status bar)
   const p = new URLSearchParams(location.search);
   const W = +p.get('w'), H = +p.get('h'), crop = +(p.get('crop') || 0);
-  const SRC_W = 1320, SRC_H = 2868;
+  const SRC_W = +(p.get('srcw') || 1320), SRC_H = +(p.get('srch') || 2868);
   const canvas = document.getElementById('canvas');
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   const cap = document.getElementById('caption');
@@ -36,11 +36,11 @@
     let frameH = H - topY - bottom, frameW = Math.round(frameH * SRC_W / visH);
     if (frameW > W * 0.8) { frameW = Math.round(W * 0.8); frameH = Math.round(frameW * visH / SRC_W); }
     frame.style.top = topY + 'px'; frame.style.width = frameW + 'px'; frame.style.height = frameH + 'px';
-    frame.style.borderRadius = Math.round(frameW * 0.085) + 'px';
+    frame.style.borderRadius = Math.round(frameW * +(p.get('radius') || 0.085)) + 'px';
     img.style.marginTop = (-crop * frameW / SRC_W) + 'px';
     document.body.dataset.ready = '1';
   });
-  img.src = 'raw/' + p.get('shot') + '.png';
+  img.src = (p.get('dir') || 'raw') + '/' + p.get('shot') + '.png';
 </script>
 </body>
 </html>

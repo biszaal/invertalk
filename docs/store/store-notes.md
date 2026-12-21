@@ -22,7 +22,8 @@ Prepared 2026-11-25 from the shipped code (branch `mvp`); updated 2026-12-19. Su
 | --- | --- | --- | --- |
 | Android | EAS `99c90ced-bd5b-45d5-a75c-26931f41ccbb` | 1.0.0 (versionCode 3) | Production AAB with the EU host and key. Upload this one. |
 | Android | EAS `1bb96d1e` | 1.0.0 (versionCode 2) | Do not upload: built before the host variable, so analytics go to the US host and fail. |
-| iOS | not built yet | 1.0.0 | Needs the Apple sign-in on the first run: `eas build --platform ios --profile production`. |
+| iOS | EAS `587bbbb6` | 1.0.0 (build 2) | iPhone only. Not uploaded: held in favour of build 3, which adds iPad. |
+| iOS | not built yet | 1.0.0 (build 3) | First build with iPad support. Signed for the Biszaal Tech Ltd. team; `eas submit` uses App Store Connect app 6850086505. |
 
 Google Play: the first AAB must be uploaded by hand in Play Console. A personal developer account also needs a closed test with at least 12 testers for 14 days before production access.
 
@@ -30,19 +31,20 @@ Google Play: the first AAB must be uploaded by hand in Play Console. A personal 
 
 | File | Use |
 | --- | --- |
-| `appstore/01-home.png` … `05-reveal.png` | App Store, iPhone 6.9" (1320 × 2868). iPad is off (`supportsTablet` unset), so no iPad set is needed. |
+| `appstore/01-home.png` … `05-reveal.png` | App Store, iPhone 6.9" (1320 × 2868). |
+| `appstore-ipad/01-home.png` … `05-reveal.png` | App Store, iPad 13" (2064 × 2752). The app supports iPad from build 3 (`supportsTablet: true`). |
 | `play/01-home.png` … `05-reveal.png` | Google Play phone screenshots (1080 × 1920, status bar cropped). |
 | `play/feature-graphic-1024x500.png` | Google Play feature graphic. |
 | `play/icon-512.png` | Google Play hi-res icon (512 × 512, no alpha). |
 
-Captions match `listing.md`. The screens come from a Release build on the iPhone 17 Pro Max simulator (iOS 27.2, status bar set to 9:41), driven by `source/full-game.maestro.yaml`; the raw captures are in `source/raw/`. To re-render, serve the repo root (`python3 -m http.server`) after `npm install`, so the fonts in `node_modules` resolve, then open:
+Captions match `listing.md`. The screens come from a Release build on the iPhone 17 Pro Max simulator (iOS 27.2, status bar set to 9:41), driven by `source/full-game.maestro.yaml`; the raw captures are in `source/raw/`. The iPad set comes from the iPad Pro 13-inch (M5) simulator on iOS 27.2, driven by `source/ipad-portrait.maestro.yaml` (raw captures in `source/raw-ipad/`); `source/ipad-landscape.maestro.yaml` runs the same game in landscape as a layout check. To re-render, serve the repo root (`python3 -m http.server`) after `npm install`, so the fonts in `node_modules` resolve, then open:
 
-- `docs/store/assets/source/shot.html?shot=01-home&w=1320&h=2868&crop=0&caption=Say%20it.%20%3Cem%3EFlip%20it.%3C%2Fem%3E%20Copy%20it.`. Use `w=1080&h=1920&crop=130` for Play. `<em>` marks the saffron word.
+- `docs/store/assets/source/shot.html?shot=01-home&w=1320&h=2868&crop=0&caption=Say%20it.%20%3Cem%3EFlip%20it.%3C%2Fem%3E%20Copy%20it.`. Use `w=1080&h=1920&crop=130` for Play, and `w=2064&h=2752&crop=56&srcw=2064&srch=2752&dir=raw-ipad&radius=0.03` for iPad. `<em>` marks the saffron word.
 - `docs/store/assets/source/feature-graphic.html` at a 1024 × 500 viewport.
 
 ## Microphone usage string (iOS `NSMicrophoneUsageDescription`)
 
-> $(PRODUCT_NAME) records your voice on this device so you can play a phrase backwards and hear a friend's imitation. Recordings stay on your phone and are deleted after the game.
+> $(PRODUCT_NAME) records your voice on this device so you can play a phrase backwards and hear a friend's imitation. Recordings stay on your device and are deleted after the game.
 
 Android requests `RECORD_AUDIO` with an in-app consent screen before the first prompt.
 
