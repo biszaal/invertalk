@@ -15,7 +15,7 @@ Paste-ready. Every field is within its store's character limit (counts in bracke
 | Support URL | https://www.biszaaltech.com/games/invertalk |
 | Marketing URL (optional) | https://www.biszaaltech.com/games/invertalk |
 | Privacy Policy URL | https://www.biszaaltech.com/games/invertalk/privacy |
-| Copyright | © 2026 Bishal Aryal, trading as Biszaal Tech |
+| Copyright | © 2026 Biszaal Tech Ltd. |
 
 Keywords skip words already in the name and subtitle (Apple indexes those automatically) and use no competitor or platform trademarks.
 
