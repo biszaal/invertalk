@@ -60,7 +60,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen eyebrow="Settings" title="Privacy and you.">
-      <Txt variant="body">Recordings stay on this phone and are deleted after each game.</Txt>
+      <Txt variant="body">Recordings stay on this device and are deleted after each game.</Txt>
       <View style={[styles.card, { backgroundColor: t.surface, borderColor: t.border }]}>
         <Row icon="shield" label="Privacy policy" detail="biszaaltech.com" onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)} divider />
         <Row

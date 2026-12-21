@@ -64,7 +64,7 @@ export default function PromptScreen() {
       }>
       <WavePlayer uri={ready ? reversal.revUri : null} label="Play backwards" />
       {ready ? (
-        <Txt variant="body">Listen, then hand the phone to Player 2. Don&apos;t show them the phrase.</Txt>
+        <Txt variant="body">Listen, then hand the device to Player 2. Don&apos;t show them the phrase.</Txt>
       ) : (
         <Notice text="Flipping it backwards…" />
       )}
