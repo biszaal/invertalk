@@ -15,7 +15,7 @@ import { useTheme } from '@/ui/theme';
 
 const POINTS: { icon: IconName; text: string }[] = [
   { icon: 'mic', text: "Invertalk uses your microphone to record the phrase and your friend's imitation." },
-  { icon: 'smartphone', text: 'Everything is processed on this phone. Recordings are never uploaded.' },
+  { icon: 'smartphone', text: 'Everything is processed on this device. Recordings are never uploaded.' },
   { icon: 'trash-2', text: 'Recordings are temporary and are deleted when the game ends.' },
   {
     icon: 'bar-chart-2',
@@ -54,7 +54,7 @@ export default function ConsentScreen() {
   return (
     <Screen
       eyebrow="Before you record"
-      title="Your voice stays on this phone."
+      title="Your voice stays on this device."
       footer={
         review ? (
           <Button label="Close" onPress={() => router.back()} />

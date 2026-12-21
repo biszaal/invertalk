@@ -37,7 +37,7 @@ export default function PermissionDeniedScreen() {
         <Feather name="mic-off" size={26} color={t.text} />
       </View>
       <Txt variant="body">
-        Invertalk needs the microphone to record the phrase and the imitation. Recordings stay on this phone.
+        Invertalk needs the microphone to record the phrase and the imitation. Recordings stay on this device.
       </Txt>
     </Screen>
   );

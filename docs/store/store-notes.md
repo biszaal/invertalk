@@ -83,4 +83,4 @@ Android requests `RECORD_AUDIO` with an in-app consent screen before the first p
 
 ## App Review notes (paste)
 
-> Two players, one phone. Player 1 picks or types a short phrase and records it; the app plays it backwards. Player 2 listens and imitates the backwards sound; the app reverses that imitation so it plays forwards — the reveal. Audio never leaves the device unless the user taps Share. No account needed. A recording consent screen appears before the first recording.
+> Two players, one device. Player 1 picks or types a short phrase and records it; the app plays it backwards. Player 2 listens and imitates the backwards sound; the app reverses that imitation so it plays forwards — the reveal. Audio never leaves the device unless the user taps Share. No account needed. A recording consent screen appears before the first recording.

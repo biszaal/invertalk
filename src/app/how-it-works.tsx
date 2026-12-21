@@ -9,14 +9,14 @@ import { fonts, useTheme } from '@/ui/theme';
 const STEPS = [
   'Player 1 picks a phrase and records it.',
   'Invertalk plays the recording backwards.',
-  'Pass the phone. Player 2 copies the backwards sound, as closely as they can.',
+  'Pass the device. Player 2 copies the backwards sound, as closely as they can.',
   'The reveal flips their copy forwards. Spot on, or wonderfully wrong.',
 ];
 
 export default function HowItWorks() {
   const t = useTheme();
   return (
-    <Screen eyebrow="How it works" title="Two players, one phone." footer={<Button label="Got it" onPress={() => router.back()} />}>
+    <Screen eyebrow="How it works" title="Two players, one device." footer={<Button label="Got it" onPress={() => router.back()} />}>
       <View>
         {STEPS.map((step, i) => (
           <View key={step} style={[styles.step, i < STEPS.length - 1 && { borderBottomWidth: 1, borderBottomColor: t.border }]}>

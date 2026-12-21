@@ -67,7 +67,7 @@ export default function Home() {
         <Txt variant="display" accessibilityRole="header">
           {'Say it.\nFlip it.\nCopy it.'}
         </Txt>
-        <Txt variant="muted">Two players, one phone. Copy the backwards sound, then flip it to hear what you really said.</Txt>
+        <Txt variant="muted">Two players, one device. Copy the backwards sound, then flip it to hear what you really said.</Txt>
       </View>
 
       {notice === 'consent_declined' && (
